@@ -1,0 +1,94 @@
+name: 'SymPy Physics Verifier'
+description: 'Deterministic SymPy verification for SI dimensional analysis, 1D SSH chiral symmetry & winding, Lindblad CPTP positivity, and Mohr/Euler buckling identities.'
+author: 'Yibai Studio / ActionBridge Labs'
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+
+inputs:
+  module:
+    description: 'Module to run: all, dimensions, ssh, lindblad, or mohr-euler.'
+    required: false
+    default: 'all'
+  dim-check:
+    description: 'Optional custom [M, L, T] equation spec (e.g. "F:m=1,a=1" or "omega=k^(1/2)*m^(-1/2)").'
+    required: false
+    default: ''
+  ssh-cells:
+    description: 'Number of unit cells N in the finite open SSH chain.'
+    required: false
+    default: '12'
+  python-version:
+    description: 'Python version to install via actions/setup-python.'
+    required: false
+    default: '3.12'
+  fail-on-error:
+    description: 'Exit the step with code 1 when any symbolic verification check fails.'
+    required: false
+    default: 'true'
+
+outputs:
+  passed:
+    description: 'Whether all executed verification modules passed (true/false).'
+    value: ${{ steps.verify.outputs.passed }}
+  modules-passed:
+    description: 'Number of verification modules that passed.'
+    value: ${{ steps.verify.outputs.modules_passed }}
+  modules-total:
+    description: 'Total number of verification modules executed.'
+    value: ${{ steps.verify.outputs.modules_total }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install sympy-physics-verifier
+      shell: bash
+      run: python -m pip install --upgrade pip && python -m pip install "${{ github.action_path }}"
+
+    - name: Run SymPy Physics Verifier
+      id: verify
+      shell: bash
+      env:
+        INPUT_MODULE: ${{ inputs.module }}
+        INPUT_DIM_CHECK: ${{ inputs.dim-check }}
+        INPUT_SSH_CELLS: ${{ inputs.ssh-cells }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: |
+        ARGS=(--module "$INPUT_MODULE" --ssh-cells "$INPUT_SSH_CELLS")
+        if [ -n "$INPUT_DIM_CHECK" ]; then
+          ARGS+=(--dim-check "$INPUT_DIM_CHECK")
+        fi
+
+        set +e
+        JSON_FILE="$(mktemp)"
+        MD_FILE="$(mktemp)"
+
+        sympy-physics-verifier "${ARGS[@]}" --markdown > "$MD_FILE"
+        sympy-physics-verifier "${ARGS[@]}" --json > "$JSON_FILE"
+        EXIT_CODE=$?
+        set -e
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat "$MD_FILE" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        cat "$MD_FILE"
+
+        python - <<'PY' "$JSON_FILE" >> "$GITHUB_OUTPUT"
+        import json, sys
+        with open(sys.argv[1], "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        print(f"passed={'true' if data.get('passed') else 'false'}")
+        print(f"modules_passed={data.get('modules_passed', 0)}")
+        print(f"modules_total={data.get('modules_total', 0)}")
+        PY
+
+        rm -f "$JSON_FILE" "$MD_FILE"
+
+        if [ "$INPUT_FAIL_ON_ERROR" = "true" ] && [ "$EXIT_CODE" -ne 0 ]; then
+          exit "$EXIT_CODE"
+        fi

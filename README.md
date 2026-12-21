@@ -1,0 +1,150 @@
+# sympy-physics-verifier
+
+Deterministic **Python 3.12 + SymPy** symbolic verification CLI and composite GitHub Action for checking physics derivations, quantum Hamiltonians, open-system master equations, and continuum mechanics identities — with exact zero-residual proofs and negative bug-catching tests.
+
+Built by **Yibai Studio / ActionBridge Labs** as the 10th MIT open-source repository in the research verification suite.
+
+- **Free Interactive Cheatsheet:** [https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/)
+- **Interactive Physics & Quantum Sandbox (`/lab` v4.5):** [https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab)
+- **Companion LaTeX Linter:** [yibai2175-ai/physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee)
+
+---
+
+## 4 Deterministic Symbolic Verification Modules
+
+| Module Flag | Check | What It Proves Symbolically & Numerically |
+| :--- | :--- | :--- |
+| `dimensions` | **SI `[M, L, T]` Dimensional Analysis** | Exact SymPy `Rational` exponent balance for `E = m*c^2`, `P_cr = pi^2*E*I/L^2`, `omega = sqrt(k/m)`, `L_hbar = E*t`, plus custom CLI/API RHS exponent specs (`--dim-check`). |
+| `ssh` | **1D SSH Chiral Symmetry & Winding** | Exact symbolic `sigma_z H(k) sigma_z + H(k) = [[0, 0], [0, 0]]` and Hermiticity, Zak-phase winding `W = 0` (trivial) vs `W = 1` (topological), and finite open chain `N = 12` (`24x24`) edge zero-mode gap via deterministic Jacobi eigensolver. |
+| `lindblad` | **2-Level Lindblad Trace & CPTP** | Exact symbolic `Tr(drho/dt) = 0` and Hermiticity preservation for amplitude damping (`gamma_1`) + pure dephasing (`gamma_phi`), plus 2,000-step RK4 CPTP check (`min_eig >= 0`, `max|Tr(rho)-1| < 1e-12`). |
+| `mohr-euler` | **Mohr's Circle & Euler Buckling** | Exact symbolic `sigma_1 + sigma_2 = sigma_x + sigma_y`, `sigma_1 * sigma_2 = sigma_x * sigma_y - tau_xy^2`, rotation invariance, characteristic polynomial roots, and `P_cr = pi^2 * E * I / L^2` ODE derivation via `sympy.dsolve` + slenderness stress identity. |
+
+Only runtime dependency: **`sympy>=1.12`** (no NumPy/SciPy ABI overhead required).
+
+---
+
+## Quick Start
+
+### Install locally
+
+```bash
+git clone https://github.com/yibai2175-ai/sympy-physics-verifier.git
+cd sympy-physics-verifier
+pip install -e .
+```
+
+### Run the CLI
+
+```bash
+# Run all 4 modules (default text summary)
+sympy-physics-verifier
+
+# Machine-readable JSON or GitHub Actions Markdown table
+sympy-physics-verifier --json
+sympy-physics-verifier --markdown
+
+# Check custom [M, L, T] dimensional equations (both syntaxes supported)
+sympy-physics-verifier --module dimensions --dim-check "F:m=1,a=1" --dim-check "omega=k^(1/2)*m^(-1/2)"
+
+# Run a single module
+python3 -W error::RuntimeWarning -m sympy_verifier.cli --module ssh --ssh-cells 12
+python3 -W error::RuntimeWarning -m sympy_verifier.cli --module lindblad --lindblad-dt 0.005 --lindblad-t-end 10.0
+python3 -W error::RuntimeWarning -m sympy_verifier.cli --module mohr-euler
+```
+
+### Verified Sample Output (`v1.0.0`)
+
+```text
+[PASS] SI [M, L, T] Dimensional Analysis (dimensional_analysis)
+  - [OK] E = m*c^2  LHS=[M^1 L^2 T^-2]  RHS=[M^1 L^2 T^-2]  res=['0', '0', '0']
+  - [OK] P_cr = pi^2*E*I/L^2  LHS=[M^1 L^1 T^-2]  RHS=[M^1 L^1 T^-2]  res=['0', '0', '0']
+  - [OK] omega = sqrt(k/m)  LHS=[M^0 L^0 T^-1]  RHS=[M^0 L^0 T^-1]  res=['0', '0', '0']
+  - [OK] L_hbar = E*t  LHS=[M^1 L^2 T^-1]  RHS=[M^1 L^2 T^-1]  res=['0', '0', '0']
+[PASS] 1D SSH Chiral Symmetry & Topological Winding (ssh_chiral_winding)
+  - symbolic chiral residual: [[0, 0], [0, 0]]
+  - winding trivial: 0.0 | topological: 1.0
+  - open chain N=12 (dim 24): trivial min|E|=0.590827, topo edge min|E|=7.038e-05, bulk min|E|=0.618546
+[PASS] 2-Level Lindblad Master Equation (Trace & CPTP Positivity) (lindblad_cptp)
+  - symbolic Tr(drho/dt) = 0 | Hermitian preservation = True
+  - RK4 CPTP (2000 steps, dt=0.005): max|Tr-1|=1.998e-15, max_herm=0.000e+00, min_eig=0.000000e+00, purity=1.0000->0.7435->0.9307
+[PASS] Mohr's Circle Invariants & Euler Critical Buckling (mohr_euler)
+  - Mohr residuals: I1=0, I2=0, R=0, rot=(0, 0)
+  - Euler buckling: P_cr=pi**2*E*I/L**2, ODE residual=0, BC ok=True, slenderness residual=0
+Overall: PASS (4/4 modules passed)
+```
+
+---
+
+## Programmatic Python API
+
+```python
+from sympy_verifier import (
+    check_dimensional_equation,
+    verify_dimensions,
+    verify_lindblad,
+    verify_mohr_euler,
+    verify_ssh,
+)
+
+# Custom dimensional exponent check (catches wrong exponents immediately)
+assert check_dimensional_equation("E", {"m": 1, "c": 2})["passed"] is True
+assert check_dimensional_equation("E", {"m": 1, "c": 3})["passed"] is False
+
+# Verify SSH, Lindblad CPTP, and Mohr/Euler
+assert verify_ssh(n_cells=12).passed is True
+assert verify_lindblad(omega=4.5, gamma_1=0.26, gamma_phi=0.14).passed is True
+assert verify_mohr_euler().passed is True
+```
+
+All negative tests (wrong exponents, broken chiral symmetry `delta != 0`, gap-closed SSH critical point, missing Lindblad anticommutator, negative decay rates, wrong Euler buckling prefactor, and flipped Mohr shear sign) return `passed=False` with structured error diagnostics and exit code `1` from the CLI.
+
+---
+
+## GitHub Action Usage
+
+Add automated symbolic verification to any physics, quantum, or engineering CI workflow:
+
+```yaml
+name: Symbolic Physics Verification
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yibai2175-ai/sympy-physics-verifier@v1.0.0
+        with:
+          module: all
+          dim-check: "F:m=1,a=1"
+          ssh-cells: "12"
+```
+
+Outputs: `passed` (`true`/`false`), `modules-passed`, and `modules-total`, plus a Markdown summary written to `GITHUB_STEP_SUMMARY`.
+
+---
+
+## Running Tests
+
+```bash
+python3 -W error::RuntimeWarning -m unittest -v tests/test_verifier.py
+```
+
+Runs `17` deterministic unit and negative bug-catching tests covering all 4 modules, custom dimensional parsing, JSON/Markdown formatting, and CLI exit codes.
+
+---
+
+## Go Deeper: Complete Verification & Interactive Lab Suite
+
+| Resource | What You Get | Access | Link |
+| :--- | :--- | :---: | :--- |
+| **Cheatsheet Tool** | Quick-reference `[M, L, T]` basis, SSH/Lindblad/Mohr formulas & SymPy verification patterns | **Free** | [Open Cheatsheet](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/) |
+| **Interactive Sandbox (`/lab` v4.5)** | Real-time browser simulations (SSH edge modes, Lindblad Bloch trajectory, Haldane Chern, Lorenz, double-slit, and more) | **Free** | [Launch `/lab` v4.5](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab) |
+| **Pack 02 v2.0 — AI Physics Referee & SymPy Cross-Audit Suite** | Full SymPy Hamiltonian Hermiticity, TRS/PHS/chiral symmetry, Berry curvature, residual verification & referee checklists | **`$24`** | [Get Pack 02 v2.0](https://yibai4.gumroad.com/l/lekie) |
+| **Mega-Bundle v4.0 — All-Access Suite** | Complete research automation, STEM animation scenes, LaTeX referee & SymPy verification packs | **`$45 w/ BUNDLE45`** | [Get Mega-Bundle v4.0](https://yibai4.gumroad.com/l/hrtmnw) |
+
+---
+
+## License
+
+MIT License — Copyright (c) 2026 Yibai Studio / ActionBridge Labs. Contact: `yibai2175@gmail.com`.

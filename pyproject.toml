@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sympy-physics-verifier"
+version = "1.0.0"
+description = "Deterministic SymPy verification CLI & GitHub Action for SI dimensional analysis, 1D SSH chiral symmetry & winding, Lindblad CPTP trace/positivity, and Mohr's Circle / Euler buckling identities."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Yibai Studio / ActionBridge Labs", email = "yibai2175@gmail.com" },
+]
+keywords = [
+  "sympy",
+  "physics",
+  "quantum-mechanics",
+  "verification",
+  "dimensional-analysis",
+  "lindblad",
+  "topological-insulator",
+  "latex",
+  "python",
+  "github-action",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+  "sympy>=1.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/yibai2175-ai/sympy-physics-verifier"
+Repository = "https://github.com/yibai2175-ai/sympy-physics-verifier"
+Documentation = "https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/"
+Sandbox = "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab"
+
+[project.scripts]
+sympy-physics-verifier = "sympy_verifier.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sympy_verifier*"]
