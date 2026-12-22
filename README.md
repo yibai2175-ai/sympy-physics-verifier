@@ -9,7 +9,7 @@ Built by **Yibai Studio / ActionBridge Labs** as the 10th MIT open-source reposi
 
 - **Free Interactive Cheatsheet (EN):** [https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/)
 - **Free Interactive Cheatsheet (JP):** [https://yibai2175-ai.github.io/jp/tools/sympy-physics-verifier-cheatsheet/](https://yibai2175-ai.github.io/jp/tools/sympy-physics-verifier-cheatsheet/)
-- **Interactive Physics & Quantum Sandbox (`/lab` v4.5):** [https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab)
+- **Interactive 24-Model Physics & Quantum Sandbox (`/lab`):** [actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#lab-featured-strip](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#lab-featured-strip) *(with `#lab-featured-strip` & `?model=` permalinks)*
 - **Companion LaTeX Linter:** [yibai2175-ai/physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee)
 
 ---
@@ -214,21 +214,24 @@ Runs `18` deterministic unit and negative bug-catching tests covering all 4 modu
 | :--- | :--- | :---: | :--- |
 | **Cheatsheet Tool (EN)** | Quick-reference `[M, L, T]` basis, SSH/Lindblad/Mohr formulas & SymPy verification patterns | **Free** | [Open Cheatsheet (EN)](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/) |
 | **Cheatsheet Tool (JP)** | Japanese edition quick-reference `[M, L, T]` basis, SSH/Lindblad/Mohr formulas & SymPy verification patterns | **Free** | [Open Cheatsheet (JP)](https://yibai2175-ai.github.io/jp/tools/sympy-physics-verifier-cheatsheet/) |
-| **Interactive Sandbox (`/lab` v4.5)** | Real-time browser simulations (SSH edge modes, Lindblad Bloch trajectory, Haldane Chern, Lorenz, double-slit, and more) | **Free** | [Launch `/lab` v4.5](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab) |
-| **Pack 02 v2.0 — AI Physics Referee & SymPy Cross-Audit Suite** | Full SymPy Hamiltonian Hermiticity, TRS/PHS/chiral symmetry, Berry curvature, residual verification & referee checklists | **`$24`** | [Get Pack 02 v2.0](https://yibai4.gumroad.com/l/lekie) |
-| **Mega-Bundle v4.0 — All-Access Suite** | Complete research automation, STEM animation scenes, LaTeX referee & SymPy verification packs | **`$45 w/ BUNDLE45`** | [Get Mega-Bundle v4.0](https://yibai4.gumroad.com/l/hrtmnw) |
+| **24-Model Interactive Sandbox (`/lab`)** | Real-time 60fps browser simulations (`#lab-featured-strip` & `?model=` permalinks: SSH, Lindblad, Lorenz, double-slit, etc.) | **Free** | [Launch `/lab#lab-featured-strip`](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#lab-featured-strip) |
+| **Free Browser Tools (`28/28` EN/JP) & `/playground`** | Zero-backend EN/JP calculators + `19` live `/mcp` tools | **Free** | [EN `/tools/`](https://yibai2175-ai.github.io/tools/) · [JP `/jp/tools/`](https://yibai2175-ai.github.io/jp/tools/) · [`/playground`](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) |
+| **Pack 02 `v4.0` — AI Physics Referee & SymPy Cross-Audit Suite** | Full SymPy Hamiltonian Hermiticity, TRS/PHS/chiral symmetry, Berry curvature, residual verification & referee checklists | **`$24`** | [Get Pack 02 `v4.0`](https://yibai4.gumroad.com/l/lekie) |
+| **Pack 04 `v4.0` — AP/IB/Olympiad Math & Physics Kit** | 6 Spring 2027 `.tex` workbooks, compiled PDFs, rubrics & Python sims | **`$14 w/ CALC14`** | [Get Pack 04 `v4.0` (`CALC14`)](https://yibai4.gumroad.com/l/evgdqu) |
+| **Bundle `v6.4 Master` — All-Access Suite** | `438` entries across Packs 01–06 (incl. Packs 01–05 `v4.0`) | **`$135 → $45 w/ BUNDLE45`** | [Get Bundle `v6.4 Master`](https://yibai4.gumroad.com/l/hrtmnw) |
 
 ---
 
 ## Live 24-Model Interactive Physics Lab & STEM Kits
 
-Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `1920x1080` PNG & WebM export) alongside our production STEM kits:
+Explore 24 deterministic, browser-native 60fps physics and math simulations (zero install, dark cinema & lecture paper themes, `#lab-featured-strip` & `?model=` permalinks, `1920x1080` PNG & WebM export) alongside our production STEM kits:
 
 | Resource | Link |
 | :--- | :--- |
-| **Live 24-Model Interactive Physics Lab (`/lab`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab) |
+| **Live 24-Model Interactive Physics Lab (`/lab`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#lab-featured-strip](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#lab-featured-strip) |
 | **Live 1080p Showcase (`/showcase`)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase) |
-| **All-Access STEM & MCP Mega-Bundle (Packs 01-06)** | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
+| **Live MCP Playground (`19` `/mcp` tools)** | [actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground) |
+| **Bundle `v6.4 Master` (`438` entries, `$135 → $45 w/ BUNDLE45`)** | [yibai4.gumroad.com/l/hrtmnw](https://yibai4.gumroad.com/l/hrtmnw) |
 
 ---
 
