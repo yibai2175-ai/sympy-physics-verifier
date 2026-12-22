@@ -169,9 +169,32 @@ class TestCLIAndIntegration(unittest.TestCase):
         self.assertEqual(code, 0)
         md = buf.getvalue()
         self.assertIn("SymPy Physics Verifier", md)
+        self.assertIn("img.shields.io/badge/SymPy_Verification-PASS-brightgreen", md)
+        self.assertIn("**Modules Passed:** `4/4`", md)
         self.assertIn("PASS", md)
         self.assertIn("dimensional_analysis", md)
+        self.assertIn("ssh_chiral_winding", md)
+        self.assertIn("chiral_res=`[[0, 0], [0, 0]]`", md)
+        self.assertIn("lindblad_cptp", md)
+        self.assertIn("Tr(drho/dt)=`0`", md)
         self.assertIn("mohr_euler", md)
+        self.assertIn("SI `[M, L, T]` Dimensional Checks", md)
+        self.assertIn("E = m*c^2", md)
+
+    def test_cli_markdown_dimensional_mismatch_fail(self) -> None:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = cli_main(["--module", "dimensions", "--markdown", "--dim-check", "E:m=1,c=3"])
+        self.assertEqual(code, 1)
+        md = buf.getvalue()
+        self.assertIn("SymPy Physics Verifier — `FAIL`", md)
+        self.assertIn("img.shields.io/badge/SymPy_Verification-FAIL-critical", md)
+        self.assertIn("**Modules Passed:** `0/1`", md)
+        self.assertIn("| `dimensional_analysis` | SI [M, L, T] Dimensional Analysis | **FAIL** |", md)
+        self.assertIn("E:m=1,c=3", md)
+        self.assertIn("['0', '-1', '1']", md)
+        self.assertIn("### Errors", md)
+        self.assertIn("Dimensional mismatch", md)
 
 
 if __name__ == "__main__":
