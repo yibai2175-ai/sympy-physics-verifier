@@ -1,5 +1,8 @@
 # sympy-physics-verifier
 
+[![CI](https://github.com/yibai2175-ai/sympy-physics-verifier/actions/workflows/ci.yml/badge.svg)](https://github.com/yibai2175-ai/sympy-physics-verifier/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Deterministic **Python 3.12 + SymPy** symbolic verification CLI and composite GitHub Action for checking physics derivations, quantum Hamiltonians, open-system master equations, and continuum mechanics identities — with exact zero-residual proofs and negative bug-catching tests.
 
 Built by **Yibai Studio / ActionBridge Labs** as the 10th MIT open-source repository in the research verification suite.
@@ -7,6 +10,14 @@ Built by **Yibai Studio / ActionBridge Labs** as the 10th MIT open-source reposi
 - **Free Interactive Cheatsheet:** [https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/)
 - **Interactive Physics & Quantum Sandbox (`/lab` v4.5):** [https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab)
 - **Companion LaTeX Linter:** [yibai2175-ai/physics-latex-referee](https://github.com/yibai2175-ai/physics-latex-referee)
+
+---
+
+## Visual Preview & Case Study
+
+![Catching LLM Physics Hallucinations with SymPy Symbolic Residuals and LaTeX Linting](https://yibai2175-ai.github.io/assets/devto/fig_5306172.png)
+
+> **See this verification & visual pipeline in production:** [SymPy-Verified STEM Physics Explainer Reel Case Study](https://yibai2175-ai.github.io/case-studies/stem-physics-explainer-reel/)
 
 ---
 
