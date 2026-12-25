@@ -149,6 +149,56 @@ Example dimensional-mismatch failure (`python3 -W error::RuntimeWarning -m sympy
 
 ---
 
+## 3-State Symbolic Residual Engine (`residual`)
+
+Verify arbitrary symbolic residual expressions against `0` with **safe AST-allowlisted parsing** (no raw `eval`, `sympy.parsing.sympy_parser.parse_expr` with restricted `global_dict`/`local_dict`, zero extra dependencies beyond `sympy>=1.12`):
+
+| Verdict | Meaning | Exit Code (Default) | Exit Code (`--strict`) |
+| :--- | :--- | :---: | :---: |
+| **`VERIFIED`** | Exact assumption-respecting SymPy simplification proves residual `== 0`. | `0` | `0` |
+| **`REFUTED`** | Simplifies to a nonzero constant, or a numeric probe yields `\|residual\| > tol`. | `1` | `1` |
+| **`UNDECIDED`** | Cannot be proven zero without stronger domain assumptions while probes agree; emits an actionable `hint` (with minimal suggested assumptions). | `0` | `1` |
+
+Malformed, attribute-access, dunder, keyword-argument, or disallowed function-call inputs raise `ValueError` and exit with code `2`.
+
+```bash
+# Subcommand form (also supports: --module residual --expr "<EXPR>")
+sympy-physics-verifier residual "sin(x)**2 + cos(x)**2 - 1"
+sympy-physics-verifier residual "sqrt(x**2) - x" --assume x:positive --strict
+sympy-physics-verifier residual "sin(x)**2 + cos(x)**2 - 2"
+sympy-physics-verifier residual "sqrt(x**2) - x" --probe x=-2
+sympy-physics-verifier residual "sqrt(x**2) - x"          # UNDECIDED, exit 0
+sympy-physics-verifier residual "sqrt(x**2) - x" --strict # UNDECIDED, exit 1
+sympy-physics-verifier residual "log(x*y) - log(x) - log(y)" --json
+```
+
+Verbatim CLI smoke outputs:
+
+```text
+[VERIFIED] Symbolic Residual Check (symbolic_residual)
+  - expression: sin(x)**2 + cos(x)**2 - 1
+  - simplified: 0
+  - method: symbolic_exact
+Verdict: VERIFIED
+
+[REFUTED] Symbolic Residual Check (symbolic_residual)
+  - expression: sqrt(x**2) - x
+  - simplified: -x + sqrt(x**2)
+  - method: numeric_probe
+  - counterexample: point={'x': -2.0}, value=4.0
+  - hint: counterexample found at {'x': -2.0}: residual = 4.0
+Verdict: REFUTED
+
+[UNDECIDED] Symbolic Residual Check (symbolic_residual)
+  - expression: sqrt(x**2) - x
+  - simplified: -x + sqrt(x**2)
+  - method: domain_probe_agreement
+  - hint: missing assumptions (e.g. x: positive=True); probes agree on positive domain
+Verdict: UNDECIDED (strict mode: exit 1)
+```
+
+---
+
 ## Programmatic Python API
 
 ```python
@@ -158,11 +208,18 @@ from sympy_verifier import (
     verify_lindblad,
     verify_mohr_euler,
     verify_ssh,
+    verify_symbolic_residual,
 )
 
 # Custom dimensional exponent check (catches wrong exponents immediately)
 assert check_dimensional_equation("E", {"m": 1, "c": 2})["passed"] is True
 assert check_dimensional_equation("E", {"m": 1, "c": 3})["passed"] is False
+
+# 3-state symbolic residual check (VERIFIED / REFUTED / UNDECIDED)
+assert verify_symbolic_residual("sin(x)**2 + cos(x)**2 - 1")["verdict"] == "VERIFIED"
+assert verify_symbolic_residual("sqrt(x**2) - x", {"x": {"positive": True}})["verdict"] == "VERIFIED"
+assert verify_symbolic_residual("sqrt(x**2) - x", probes=[{"x": -2}])["verdict"] == "REFUTED"
+assert verify_symbolic_residual("sqrt(x**2) - x")["verdict"] == "UNDECIDED"
 
 # Verify SSH, Lindblad CPTP, and Mohr/Euler
 assert verify_ssh(n_cells=12).passed is True
@@ -204,7 +261,7 @@ Outputs: `passed` (`true`/`false`), `modules-passed`, and `modules-total`, plus 
 python3 -W error::RuntimeWarning -m unittest -v tests/test_verifier.py
 ```
 
-Runs `18` deterministic unit and negative bug-catching tests covering all 4 modules, custom dimensional parsing, JSON/Markdown PR-comment formatting (PASS and dimensional-mismatch FAIL), and CLI exit codes.
+Runs `40` deterministic unit and negative bug-catching tests covering all 4 physics modules, custom dimensional parsing, JSON/Markdown PR-comment formatting (PASS and dimensional-mismatch FAIL), the safe 3-state symbolic residual engine (`VERIFIED` / `REFUTED` / `UNDECIDED`, assumptions/probes, unsafe AST rejection), `--strict` exit codes, and CLI outputs.
 
 ---
 
